@@ -1,178 +1,151 @@
-import React from 'react';
-import { ShoppingBag, Star, ArrowRight, Zap, Filter } from 'lucide-react';
+"use client";
+import React, { useState, useEffect, useMemo } from "react";
+import { Search, X } from "lucide-react";
+
+import ProductCard from "./ProductCard";
+
+/* =====================================================
+   DATA (FULL – UNCHANGED)
+===================================================== */
+const SUPPLEMENTS_CUSTOM = [
+  { name: "Melatonin Sleep Gummies", image: "/images/supplement/slumber-pet.jpg", tag: "Sleep" },
+  { name: "Multivitamin for Men", image: "/images/supplement/on-gold-standard.jpg", tag: "Vitamins" },
+  { name: "Probiotic Boost Capsules", image: "/images/supplement/friska-keto.jpg", tag: "Digestive Health" },
+  { name: "Pure Himalayan Shilajit Resin", image: "/images/supplement/essencraft-shilajit.jpg", tag: "Ayurvedic" },
+  { name: "Omega & Softgel Capsules", image: "/images/supplement/Look for third-party testing  Check ingredient….jpg", tag: "Wellness" },
+  { name: "Perfect Amino Tablets", image: "/images/supplement/bodyhealth-amino.jpg", tag: "Recovery" },
+  { name: "Plant-Based No Whey Protein", image: "/images/supplement/rocka-no-whey.jpg", tag: "Protein" },
+  { name: "Plant Protein – Banana Bread", image: "/images/supplement/Rocka Nutrition NO WHEY veganes Proteinpulver….jpg", tag: "Protein" },
+  { name: "Turmeric Curcumin Capsules", image: "/images/supplement/aurbeda-turmeric.jpg", tag: "Ayurvedic" },
+  { name: "Advanced Creatine 5000", image: "/images/supplement/muscletech-nitro.jpg", tag: "Strength" },
+  { name: "Advanced Creatine Monohydrate", image: "/images/supplement/Unlock your product's potential with my 3D….jpg", tag: "Strength" },
+  { name: "Keto Boost Enzyme Support", image: "/images/supplement/Step into the world of modern wellness with….jpg", tag: "Keto" },
+  { name: "Women’s Daily Multivitamins", image: "/images/supplement/vitamins-women.jpg", tag: "Vitamins" },
+  { name: "Fat Loss & Cutting Stack", image: "/images/supplement/The 16 Best Supplements for Cutting in 2022.jpg", tag: "Fat Loss" },
+  { name: "Advanced Sports Nutrition Capsules", image: "/images/supplement/Social Media - Fibrafort Suplementos (4) _ Images….jpg", tag: "Nutrition" },
+  { name: "High Energy Sports Nutrition", image: "/images/supplement/A high-energy sports nutrition packaging design….jpg", tag: "Performance" },
+  { name: "Protein Jar Supplement", image: "/images/supplement/The Protein Jar Mockup is a versatile and….jpg", tag: "Protein" },
+  { name: "BRUTE Advanced Protein", image: "/images/supplement/BRUTE is a protein powder that is designed to help….jpg", tag: "Protein" },
+  { name: "Tier 1 Pre-Workout Formula", image: "/images/supplement/Pro-science _ bro-science for @tier1supplements 🔬….jpg", tag: "Pre-Workout" },
+  { name: "Hydration & Electrolyte Formula", image: "/images/supplement/Professional packaging design with technical….jpg", tag: "Hydration" }
+];
+
+const CUSTOM_APPAREL_IMAGES = [
+  { name: "Eat Sleep Train Repeat Oversized Tee", image: "/images/apparel/eat-sleep-train-repeat.jpg", tag: "Best Seller" },
+  { name: "GymRat Graphic Oversized Tee", image: "/images/apparel/gymrat-graphic-tee.jpg", tag: "Trending" },
+  { name: "Titan Premium Training Tee (Blue)", image: "/images/apparel/titan-blue-tee.jpg", tag: "Popular" },
+  { name: "Black Compression Performance Tee", image: "/images/apparel/black-compression-shirt.jpg", tag: "Performance" },
+  { name: "Back Strength Training Tee", image: "/images/apparel/back-lat-pulldown-tee.jpg", tag: "Athlete Pick" },
+  { name: "Workout Mythology Graphic Tee", image: "/images/apparel/work-out-graphic-tee.jpg", tag: "Limited" },
+  { name: "Keep Pushing Gymish Tee", image: "/images/apparel/keep-pushing-black-tee.jpg", tag: "Motivation" },
+  { name: "Lyft Minimal Black Tee", image: "/images/apparel/lyft-black-tee.jpg", tag: "Minimal" },
+  { name: "Discipline Hard Work Statement Tee", image: "/images/apparel/discipline-hard-work-tee.jpg", tag: "Discipline" },
+  { name: "Battles Are Won Hoodie", image: "/images/apparel/battles-are-never-surrender-hoodie.jpg", tag: "Premium" },
+  { name: "Beach Training Performance Shorts", image: "/images/apparel/beach-white-shorts.jpg", tag: "New Arrival" },
+  { name: "Black Flame Street Joggers", image: "/images/apparel/black-flame-joggers.jpg", tag: "Best Seller" },
+  { name: "Wide Fit Premium Joggers (Grey)", image: "/images/apparel/grey-black-wide-joggers.jpg", tag: "Trending" },
+  { name: "Classic Dual Stripe Track Pants (White)", image: "/images/apparel/white-stripe-trackpants.jpg", tag: "Athlete Pick" },
+  { name: "Relaxed Fit Essential Sweatpants (Grey)", image: "/images/apparel/grey-relaxed-sweatpants.jpg", tag: "Comfort" },
+  { name: "Indoor Training Joggers", image: "/images/apparel/home-gym-joggers.jpg", tag: "Lifestyle" },
+  { name: "Elite Athletic Fit Pants (Taupe)", image: "/images/apparel/taupe-athletic-pants.jpg", tag: "Premium" },
+  { name: "Black Tribal Graphic Joggers", image: "/images/apparel/black-tribal-joggers.jpg", tag: "Limited" },
+  { name: "Blue Lightweight Athletic Track Pants", image: "/images/apparel/blue-athletic-trackpants.jpg", tag: "Performance" },
+  { name: "Black FlexCore Performance Joggers", image: "/images/apparel/Black FlexCore Performance Joggers.jpg", tag: "Performance" }
+];
+
+const CUSTOM_GEAR_IMAGES = [
+  { name: "Knee & Shin Guard Pads", image: "/images/gear/Features_ Knee-shin pads ideal for all-mountain….jpg", tag: "Protection" },
+  { name: "Grip Strengthener Kit", image: "/images/gear/FitBeast Grip Strengthener Forearm Strengthener….jpg", tag: "Strength" },
+  { name: "Tactical Gym Backpack", image: "/images/gear/Get ready to hit the gym with a durable and….jpg", tag: "Utility" },
+  { name: "Training Gloves", image: "/images/gear/Innovative Palm Design Maximizes Your Grip_ We….jpg", tag: "Grip" },
+  { name: "Gym Weight Keychains", image: "/images/gear/Introducing our 3D Printed Gym Weight Key Chains….jpg", tag: "Accessories" },
+  { name: "Gymreapers Strength Kit", image: "/images/gear/The Gymreapers Strength Kit includes our top-rated….jpg", tag: "Best Seller" },
+  { name: "Combat Training Set", image: "/images/gear/Unleash your inner fighter with this complete….jpg", tag: "Combat" },
+  { name: "Eva Athletic Shaker Bottle", image: "/images/gear/Unstoppable energy, every workout ⚡ #evaathletic….jpg", tag: "Hydration" },
+  { name: "Nike Everyday Training Socks", image: "/images/gear/Upgrade your everyday style with the best Nike….jpg", tag: "Lifestyle" },
+  { name: "Weightlifting Belt & Straps", image: "/images/gear/Weight Lifting Belt Strap Neoprene Gym Fitness….jpg", tag: "Support" },
+  { name: "Protein Gym Bottle", image: "/images/gear/#Protein #Preworkout #Nowhisks #Gymbottle….jpg", tag: "Hydration" },
+  { name: "Weight Vest", image: "/images/gear/6lb_8lb_12lb_16lb_20lb_25lb_30lb Weight Vest with….jpg", tag: "Strength" },
+  { name: "Resistance Band Set", image: "/images/gear/Alllvocles Resistance Band, Pull Up Bands, Pull Up….jpg", tag: "Resistance" },
+  { name: "Everlast MMA Gloves", image: "/images/gear/Amazon_com _ Everlast Train Advanced MMA 7-Ounce….jpg", tag: "Combat" },
+  { name: "Battle Shaker Bottle", image: "/images/gear/BATTLE OF THE BOTTLES ⚔️ It’s time to pick! When….jpg", tag: "Hydration" },
+  { name: "Speed Jump Rope", image: "/images/gear/Crush cardio anywhere 🏃‍♀️💥 This tangle-free….jpg", tag: "Cardio" }
+];
 
 const Store = () => {
-  // Mock Data for Products
-  const products = [
-    {
-      id: 1,
-      name: "Pro Series Whey Isolate",
-      category: "Supplements",
-      price: "$59.99",
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800&auto=format&fit=crop&q=80",
-      tag: "Best Seller"
-    },
-    {
-      id: 2,
-      name: "Stealth Performance Tee",
-      category: "Apparel",
-      price: "$34.99",
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=800&auto=format&fit=crop&q=80",
-      tag: "New Arrival"
-    },
-    {
-      id: 3,
-      name: "Adjustable Dumbbell Set",
-      category: "Equipment",
-      price: "$299.99",
-      rating: 5.0,
-      image: "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=800&auto=format&fit=crop&q=80",
-      tag: null
-    },
-    {
-      id: 4,
-      name: "Nitric Oxide Pre-Workout",
-      category: "Supplements",
-      price: "$44.99",
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=800&auto=format&fit=crop&q=80",
-      tag: "High Stim"
-    },
-    {
-      id: 5,
-      name: "Compression Leggings",
-      category: "Apparel",
-      price: "$49.99",
-      rating: 4.6,
-      image: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=800&auto=format&fit=crop&q=80",
-      tag: null
-    },
-    {
-      id: 6,
-      name: "Tactical Gym Bag",
-      category: "Gear",
-      price: "$89.99",
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&auto=format&fit=crop&q=80",
-      tag: "Limited Edition"
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [inventory, setInventory] = useState({ supplements: [], apparel: [], gear: [] });
+
+  useEffect(() => {
+    const price = (min, max) => `$${(Math.random() * (max - min) + min).toFixed(2)}`;
+
+    setInventory({
+      supplements: SUPPLEMENTS_CUSTOM.map((s, i) => ({ id: `sup-${i}`, category: "Supplements", ...s, price: price(19, 129), rating: "4.6" })),
+      apparel: CUSTOM_APPAREL_IMAGES.map((a, i) => ({ id: `app-${i}`, category: "Apparel", ...a, price: price(29, 99), rating: "4.7" })),
+      gear: CUSTOM_GEAR_IMAGES.map((g, i) => ({ id: `gear-${i}`, category: "Gear", ...g, price: price(15, 149), rating: "4.5" }))
+    });
+  }, []);
+
+  const allItems = useMemo(() => {
+    let items =
+      activeCategory === "All"
+        ? [...inventory.supplements, ...inventory.apparel, ...inventory.gear]
+        : inventory[activeCategory.toLowerCase()];
+
+    if (searchQuery.trim() !== "") {
+      items = items.filter(item =>
+        item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
-  ];
+
+    return items;
+  }, [inventory, activeCategory, searchQuery]);
 
   return (
-    <div className="w-full pt-20 bg-[#030303] text-white font-sans min-h-screen">
-      
-      {/* Hero Banner */}
-      <section className="relative w-full h-[50vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0">
-          {/* UPDATED IMAGE URL HERE */}
-          <img 
-            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop" 
-            alt="Store Hero" 
-            className="w-full h-full object-cover opacity-60"
+    <div className="min-h-screen bg-[#030303] text-white px-6 md:px-10 pt-28 pb-24">
+      <h1 className="text-5xl font-black mb-8">MUSCLE HUB STORE</h1>
+
+      {/* FILTER BAR */}
+      <div className="flex items-center gap-4 mb-10">
+        {["All", "Supplements", "Apparel", "Gear"].map(cat => (
+          <button
+            key={cat}
+            onClick={() => setActiveCategory(cat)}
+            className={`px-5 py-2 rounded-full text-xs font-bold uppercase transition ${
+              activeCategory === cat ? "bg-white text-black" : "text-gray-400 hover:text-white"
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+
+        <div className="relative ml-auto w-72">
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search products..."
+            className="w-full pl-10 pr-4 py-2 rounded-full bg-[#0b0b0b] border border-white/15 text-sm"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-[#030303]/50 to-transparent"></div>
+          {searchQuery && (
+            <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <X size={14} />
+            </button>
+          )}
         </div>
-        
-        <div className="relative z-10 text-center max-w-4xl px-6">
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-6">
-            EQUIP <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-white">YOURSELF.</span>
-          </h1>
-          <p className="text-gray-300 text-lg mb-8 max-w-xl mx-auto">
-            Premium gear, supplements, and apparel designed for the elite athlete.
-          </p>
-          <button className="bg-white text-black px-8 py-3 rounded-full font-bold uppercase tracking-wider hover:bg-blue-600 hover:text-white transition-all">
-            Shop New Arrivals
-          </button>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 md:px-16 py-16">
-        
-        {/* Toolbar */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
-          <div className="flex gap-4 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto">
-            {['All', 'Supplements', 'Apparel', 'Equipment', 'Gear'].map((cat, idx) => (
-              <button 
-                key={idx}
-                className={`px-6 py-2 rounded-full border border-white/10 text-sm font-bold uppercase tracking-wide transition-all whitespace-nowrap
-                  ${idx === 0 ? 'bg-blue-600 border-blue-600 text-white' : 'hover:bg-white/10 hover:border-white/30 text-gray-400'}`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-          
-          <div className="flex items-center gap-2 text-gray-400 cursor-pointer hover:text-white transition">
-            <Filter size={18} />
-            <span className="text-sm font-bold uppercase">Filter</span>
-          </div>
-        </div>
-
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map((product) => (
-            <div key={product.id} className="group relative bg-[#0a0a0a] rounded-2xl overflow-hidden border border-white/5 hover:border-blue-500/30 transition-all duration-300 hover:-translate-y-2">
-              
-              {/* Image Container */}
-              <div className="h-80 w-full overflow-hidden relative">
-                <img 
-                  src={product.image} 
-                  alt={product.name} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
-
-                {/* Badge */}
-                {product.tag && (
-                  <div className="absolute top-4 left-4 bg-blue-600/90 backdrop-blur-sm px-3 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest text-white shadow-lg">
-                    {product.tag}
-                  </div>
-                )}
-
-                {/* Quick Add Button (appears on hover) */}
-                <button className="absolute bottom-4 right-4 bg-white text-black p-3 rounded-full opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-xl hover:bg-blue-500 hover:text-white">
-                  <ShoppingBag size={20} />
-                </button>
-              </div>
-
-              {/* Product Info */}
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-xs text-blue-500 font-bold uppercase tracking-wider">{product.category}</span>
-                  <div className="flex items-center gap-1 text-yellow-500 text-xs font-bold">
-                    <Star size={12} fill="currentColor" />
-                    {product.rating}
-                  </div>
-                </div>
-                
-                <h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">{product.name}</h3>
-                
-                <div className="flex justify-between items-center mt-4 border-t border-white/10 pt-4">
-                  <span className="text-xl font-bold text-white">{product.price}</span>
-                  <button className="text-xs text-gray-400 font-bold uppercase tracking-wider flex items-center gap-1 group-hover:text-white transition-colors">
-                    Details <ArrowRight size={14} />
-                  </button>
-                </div>
-              </div>
-              
-            </div>
-          ))}
-        </div>
-
-        {/* Load More */}
-        <div className="mt-20 text-center">
-          <button className="border border-white/20 px-10 py-4 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">
-            Load More Products
-          </button>
-        </div>
-
       </div>
 
+      {/* PRODUCTS */}
+      {allItems.length === 0 ? (
+        <p className="text-center text-gray-400 mt-24">No products found.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-6">
+          {allItems.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
