@@ -55,7 +55,7 @@ const HeroSection = () => {
         <div className="w-full md:w-1/2 h-full flex items-center justify-end relative">
           <div className="relative w-full max-w-lg aspect-square md:aspect-auto h-[60%] md:h-[80%] flex items-center">
              <img 
-               src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=1000&auto=format&fit=crop" 
+               src="/images/gym.avif" 
                alt="Bodybuilder lifting weights" 
                className="object-cover w-full h-full rounded-lg shadow-2xl"
                style={{
